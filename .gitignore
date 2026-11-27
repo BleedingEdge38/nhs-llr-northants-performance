@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data (raw downloads are never committed)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/
+*.duckdb
+*.duckdb.wal
+
+# Quarto / OS / editors
+report/*_files/
+report/.quarto/
+.DS_Store
+Thumbs.db
+.vscode/
