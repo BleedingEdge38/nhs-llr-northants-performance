@@ -1,0 +1,25 @@
+org_code,org_name,org_type,parent_icb,region_code,is_core,is_peer,ods_verified
+QK1,"NHS Leicester, Leicestershire and Rutland ICB",ICB,QK1,Y60,1,0,no
+QPM,NHS Northamptonshire ICB,ICB,QPM,Y60,1,0,no
+RWE,University Hospitals of Leicester NHS Trust,Acute trust,QK1,Y60,1,0,no
+RNQ,Kettering General Hospital NHS Foundation Trust,Acute trust,QPM,Y60,1,0,no
+RNS,Northampton General Hospital NHS Trust,Acute trust,QPM,Y60,1,0,no
+QT1,NHS Nottingham and Nottinghamshire ICB,ICB,QT1,Y60,0,1,no
+QJM,NHS Lincolnshire ICB,ICB,QJM,Y60,0,1,no
+RX1,Nottingham University Hospitals NHS Trust,Acute trust,QT1,Y60,0,1,no
+RK5,Sherwood Forest Hospitals NHS Foundation Trust,Acute trust,QT1,Y60,0,1,no
+RWD,United Lincolnshire Hospitals NHS Trust,Acute trust,QJM,Y60,0,1,no
+Y60,Midlands,Region,,Y60,0,0,no
+ENG,England,National,,,0,0,n/a
+CLUSTER,LLR and Northamptonshire cluster,Cluster,,Y60,1,0,n/a
+NNJ,DHU HEALTH CARE C.I.C,Community/UTC,QK1,FALSE
+NNJ07,LOUGHBOROUGH URGENT CARE CENTRE,Community/UTC,QK1,FALSE
+NNJ0H,LLR EA - THE MERLYN VAZ HEALTH & SOCIAL CARE CENTRE,Community/UTC,QK1,FALSE
+NNJ10,ENDERBY LEISURE CENTRE,Community/UTC,QK1,FALSE
+NNJ11,LUTTERWORTH HOSPITAL,Community/UTC,QK1,FALSE
+NNJ12,MARKET HARBOROUGH,Community/UTC,QK1,FALSE
+NNJ13,MELTON MOWBRAY,Community/UTC,QK1,FALSE
+NNJ14,OADBY,Community/UTC,QK1,FALSE
+NNJ15,RUTLAND MINOR ILLNESS AND INJURY SERVICE (FORMERLY WLHH PRE-APRIL 2026),Community/UTC,QK1,FALSE
+C82009,MARKET HARBOROUGH MED.CTR,Community/UTC,QK1,FALSE
+C82038,LATHAM HOUSE MEDICAL PRACTICE,Community/UTC,QK1,FALSE
