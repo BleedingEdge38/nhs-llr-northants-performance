@@ -7,7 +7,7 @@ from pipeline.common import BASE, download, get_links, log, year_pages
 INDEX = BASE + "ae-waiting-times-and-activity/"
 YEAR_SLUG = r"ae-attendances-and-emergency-admissions-20\d\d-\d\d/?$"
 MONTHLY_CSV = r"\.csv$"  # monthly provider CSVs (incl. 'revised' versions)
-ECDS_SUPP = r"(ecds|supplementary).*\.xlsx?$"  # 12-hours-from-arrival tables
+ECDS_SUPP = r"(supplementary.?ecds|ecds.?performance).*\.xlsx?$"  # 12-hour tables
 
 
 def main() -> None:
