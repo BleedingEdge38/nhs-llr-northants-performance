@@ -1,0 +1,89 @@
+# config/metrics.yaml
+# One entry per headline metric. Targets and note wording from NHS England,
+# Medium Term Planning Framework 2026/27 to 2028/29 (published 24 Oct 2025),
+# section 3 success measures tables. Checked: 2026-12-01.
+#
+# direction: higher = a bigger value is better; lower = a smaller value is better.
+# targets:   value in the same unit as the metric (pct, 0-100); null = no numeric target.
+# target_basis (optional extra): how the target is judged.
+
+- id: ae_4hr
+  name: A&E seen within 4 hours
+  unit: pct
+  direction: higher
+  source: A&E attendances and emergency admissions
+  targets: {2026/27: 82, 2028/29: 85}
+  target_basis: {2026/27: march_value, 2028/29: annual_average}
+  note: >-
+    2026/27: "Every trust to maintain or improve to 82% by March 2027".
+    2028/29: "National target of 85% as the average for the year". (MTPF s3.2)
+
+- id: ae_12hr
+  name: A&E 12 hours or more in department
+  unit: pct
+  direction: lower
+  source: A&E attendances and emergency admissions
+  targets: {2026/27: null, 2028/29: null}
+  target_basis: {2026/27: beat_prior_year, 2028/29: beat_prior_year}
+  note: >-
+    No numeric target. Framework measures the mirror image (share within 12 hours):
+    2026/27 "Higher % of patients admitted, discharged and transferred from ED within
+    12 hours" than 2025/26; 2028/29 "Year-on-year % increases". This file stores the
+    share at 12+ hours, so lower is better. (MTPF s3.2)
+
+- id: rtt_18wk
+  name: RTT waiting under 18 weeks
+  unit: pct
+  direction: higher
+  source: Referral to treatment (RTT) waiting times
+  targets: {2026/27: 65, 2028/29: 92}
+  target_basis: {2026/27: march_value, 2028/29: march_value}
+  note: >-
+    2026/27: "Every trust delivering a minimum 7% improvement in 18-week performance
+    or a minimum of 65%"; national goal 70%. 2028/29: "at least 92% of patients are
+    waiting 18 weeks or less for treatment". (MTPF s3.1)
+
+- id: rtt_52wk
+  name: RTT waiting 52 weeks or more
+  unit: pct
+  direction: lower
+  source: Referral to treatment (RTT) waiting times
+  targets: {2026/27: null, 2028/29: null}
+  note: >-
+    No RTT 52-week target in the framework (the 52-week plan in s3.4 is for community
+    services only). Track and benchmark only.
+
+- id: dm01_6wk
+  name: Diagnostics waiting over 6 weeks (DM01)
+  unit: pct
+  direction: lower
+  source: Diagnostic waiting times and activity (DM01)
+  targets: {2026/27: 20, 2028/29: 1}
+  target_basis: {2026/27: march_value, 2028/29: march_value}
+  note: >-
+    2026/27: "Every system delivering a minimum 3% improvement in performance or
+    performance of 20% or better"; national goal no more than 14%. 2028/29: "no more
+    than 1% of patients are waiting over 6 weeks for a test". (MTPF s3.1)
+
+- id: cancer_fds
+  name: Cancer Faster Diagnosis Standard (28 days)
+  unit: pct
+  direction: higher
+  source: Cancer waiting times
+  targets: {2026/27: 80, 2028/29: 80}
+  target_basis: {2026/27: march_value, 2028/29: march_value}
+  note: >-
+    "Maintain performance against the 28-day cancer Faster Diagnosis Standard at the
+    new threshold of 80%". (MTPF s3.1)
+
+- id: cancer_62d
+  name: Cancer 62-day referral to treatment
+  unit: pct
+  direction: higher
+  source: Cancer waiting times
+  targets: {2026/27: 80, 2028/29: 85}
+  target_basis: {2026/27: march_value, 2028/29: march_value}
+  note: >-
+    2026/27: "Every trust delivering 94% performance for 31-day and 80% performance
+    for 62-day standards by March 2027". 2028/29: "Maintain performance against the
+    31-day standard at 96% and 62-day standard at 85%". (MTPF s3.1)

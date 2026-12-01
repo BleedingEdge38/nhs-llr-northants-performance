@@ -1,0 +1,14 @@
+org_code,org_name,org_type,parent_icb,region_code,is_core,is_peer,ods_verified
+QK1,"NHS Leicester, Leicestershire and Rutland ICB",ICB,QK1,Y60,1,0,no
+QPM,NHS Northamptonshire ICB,ICB,QPM,Y60,1,0,no
+RWE,University Hospitals of Leicester NHS Trust,Acute trust,QK1,Y60,1,0,no
+RNQ,Kettering General Hospital NHS Foundation Trust,Acute trust,QPM,Y60,1,0,no
+RNS,Northampton General Hospital NHS Trust,Acute trust,QPM,Y60,1,0,no
+QT1,NHS Nottingham and Nottinghamshire ICB,ICB,QT1,Y60,0,1,no
+QJM,NHS Lincolnshire ICB,ICB,QJM,Y60,0,1,no
+RX1,Nottingham University Hospitals NHS Trust,Acute trust,QT1,Y60,0,1,no
+RK5,Sherwood Forest Hospitals NHS Foundation Trust,Acute trust,QT1,Y60,0,1,no
+RWD,United Lincolnshire Hospitals NHS Trust,Acute trust,QJM,Y60,0,1,no
+Y60,Midlands,Region,,Y60,0,0,no
+ENG,England,National,,,0,0,n/a
+CLUSTER,LLR and Northamptonshire cluster,Cluster,,Y60,1,0,n/a

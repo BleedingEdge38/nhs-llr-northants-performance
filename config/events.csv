@@ -1,0 +1,11 @@
+date,end_date,label,metrics_affected,source_url,verified
+2023-10-01,,Cancer waiting times standards changed (10 standards to 3),cancer_fds;cancer_62d,https://www.england.nhs.uk/long-read/changes-to-cancer-waiting-times-standards-from-1-october-2023/,yes
+2023-10-02,2023-10-05,Junior doctors and consultants joint industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/2023/10/nhs-publishes-data-following-junior-doctors-and-consultants-strike-2/,yes
+2023-12-20,2023-12-23,Junior doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/long-read/pre-action-self-assessment-rescheduled-activity-and-workforce-data-collections-for-industrial-action-by-junior-doctors-during-december-and-january/,yes
+2024-01-03,2024-01-09,Junior doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/2024/01/nhs-publishes-data-following-junior-doctors-strike-2/,yes
+2024-02-24,2024-02-28,Junior doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/2024/03/nhs-publishes-data-following-junior-doctors-strike-3/,yes
+2024-06-27,2024-07-02,Junior doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/2024/06/nhs-faces-fresh-strike-disruption-amid-heat-health-warnings/,yes
+2025-07-25,2025-07-30,Resident doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/long-read/industrial-action-by-bma-resident-doctors-25-to-30-july-2025/,yes
+2025-11-14,2025-11-19,Resident doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/publication/preparedness-for-potential-industrial-action-in-the-nhs/,yes
+2025-12-17,2025-12-22,Resident doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/publication/preparedness-for-potential-industrial-action-in-the-nhs/,yes
+2026-04-07,2026-04-13,Resident doctors industrial action,rtt_18wk;rtt_52wk;cancer_62d;dm01_6wk,https://www.england.nhs.uk/publication/preparedness-for-potential-industrial-action-in-the-nhs/,yes
