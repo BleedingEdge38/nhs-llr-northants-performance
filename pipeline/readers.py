@@ -198,7 +198,7 @@ def load_frame(path: Path, src: dict) -> pd.DataFrame:
         raw = pd.read_csv(path, header=None, dtype=str, encoding_errors="replace")
     else:
         xl = pd.ExcelFile(path)
-        sheets = [s for s in xl.sheet_names if re.search(src.get("sheet", ".*"), s, re.I)]
+        sheets = [s for s in xl.sheet_names if re.search(src.get("sheet", ".*"), s.strip(), re.I)]
         if not sheets:
             raise ValueError(
                 f"{path.name}: no sheet matches {src.get('sheet')!r}: {xl.sheet_names}"
@@ -232,6 +232,7 @@ def read_table(path: Path, src: dict) -> pd.DataFrame:
     'commissioner' and all other rows 'provider', so a sheet holding both is not double counted.
     """
     raw = load_frame(path, src)
+    raw = raw.rename(columns=src.get("rename") or {})  # header spelling changed over time
     needed = [src["org_col"], *src["numerator"], *src["denominator"], *(src.get("filters") or {})]
     _require(raw, needed, path)
     for col, rx in (src.get("filters") or {}).items():

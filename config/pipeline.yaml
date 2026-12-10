@@ -48,17 +48,18 @@ sources:
     level: provider
     icb_rows: true                           # sheet holds ICB rows (QK1...) and provider rows
     files: "ae_ecds/Supplementary-ECDS-Analysis-*.xlsx"
-    sheet: "System & Provider Summary - T1"
-    header_marker: "12hr % Denominator"
+    sheet: "^System & Provider Summary\\s*-\\s*T1$"   # 2023 files have "-T1" (no space)
+    header_marker: "^12hr %$"                # the only header cell common to 2023 and 2025 layouts
     org_col: "Org Code"
     period: filename                         # e.g. ...-September-2025-Final
     filters: {}
+    rename: {"A&E Attendances >12hrs from arrival": "A&E Attendances >12hrs From Arrival"}  # 2023 spelling
     numerator: ["A&E Attendances >12hrs From Arrival"]
-    denominator: ["A&E Attendances 12hr % Denominator"]   # line break in header is cleaned
+    denominator: ["Total Attendances"]       # 2023 files have no "12hr % Denominator" column; equal in 2025
     region_col: "Region"
     region_value: "^Midlands$"
 
-    # ---------- 12 hours from arrival, ECDS Performance (from Oct 2025) - verified 2026-12-04 ----------
+  # ---------- 12 hours from arrival, ECDS Performance (from Oct 2025) - verified 2026-12-04 ----------
   - id: ae_12hr_performance
     reader: table
     metric_id: ae_12hr
@@ -69,7 +70,7 @@ sources:
     header_marker: "Percentage Over 12 Hours"   # only in the header row
     org_col: "Organisation Code"
     period: filename                            # one undated file is in period_overrides.csv
-    filters: {"Parent Organisation": "^(?!England$)"}   # drop region rows (Y56-Y63), parent = England
+    filters: {"Parent Organisation": "^(?!England$)", "Organisation Code": "^[A-Z0-9]{3}$"}  # trust/ICB rows only, not sites   # drop region rows (Y56-Y63), parent = England
     numerator: ["Over 12 Hours"]                # first pair = Type 1 & 2; "Over 12 Hours.1" = All Type
     denominator: ["Total"]
     region_col: null                            # parent is the trust name for trust rows, not a region

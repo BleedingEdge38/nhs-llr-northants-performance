@@ -105,6 +105,7 @@ def build_long(
     out.append(_sum(prov, "ENG"))
 
     long = pd.concat(out, ignore_index=True)
+    long = long[long["denominator"] > 0]  # suppressed ("**") or empty: a gap, not 0 / 0
     long["value"] = (long["numerator"] / long["denominator"] * 100).round(4)
     return long[LONG_COLS].sort_values(["metric_id", "org_code", "period"]).reset_index(drop=True)
 
