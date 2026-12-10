@@ -82,14 +82,14 @@ def _log_download(dataset: str, url: str, path: Path, sha256: str, status: str) 
         )
 
 
-def download(url: str, dataset: str) -> Path:
+def download(url: str, dataset: str, name: str | None = None) -> Path:
     """Download url into data/raw/<dataset>/ unless already present. Returns the local path.
 
     name: file name to save as (default: the last part of the URL).
     """
     dest_dir = RAW_DIR / dataset
     dest_dir.mkdir(parents=True, exist_ok=True)
-    dest = dest_dir / unquote(url.rsplit("/", 1)[-1].split("?")[0])
+    dest = dest_dir / (name or unquote(url.rsplit("/", 1)[-1].split("?")[0]))
     if dest.exists():
         log.info("skip (exists): %s", dest.name)
         return dest
