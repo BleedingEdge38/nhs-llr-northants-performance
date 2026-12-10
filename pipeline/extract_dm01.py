@@ -8,7 +8,7 @@ INDEX = (
     BASE + "diagnostics-waiting-times-and-activity/monthly-diagnostics-waiting-times-and-activity/"
 )
 YEAR_SLUG = r"monthly-diagnostics-data-20\d\d-\d\d/?$"
-FILES = r"(provider|commissioner).*\.xlsx?$"
+FILES = r"(provider|commissioner)(?!-cdc).*\.xlsx?$"  # skip Community Diagnostic Centre files
 
 
 def main() -> None:

@@ -200,3 +200,25 @@ def test_ecds_performance_repeated_headers(tmp_path: Path) -> None:
     assert (out.loc["QK1", "numerator"], out.loc["QK1", "denominator"]) == (1745, 26155)
     assert out.loc["QK1", "level"] == "commissioner"
     assert "Y60" not in out.index  # region rows dropped
+
+
+def test_csv_with_title_rows_finds_header(tmp_path: Path) -> None:
+    f = tmp_path / "2023-10_2.-28-Day-Faster-Diagnosis-All-Routes-Provider-Data-5.csv"
+    f.write_text(
+        "FOUR WEEK WAIT,,,,,\nOct-23,,,,,\n,,,,,\n"
+        ",ODS CODE (1),ACCOUNTABLE PROVIDER,REFERRAL ROUTE,TOTAL,WITHIN 28 DAYS\n"
+        ",RWE,UHL,ALL ROUTES,4256,3229\n"
+    )
+    src = {
+        "metric_id": "cancer_fds",
+        "level": "provider",
+        "header_marker": "^ODS CODE",
+        "org_col": "ODS CODE (1)",
+        "period": "filename",
+        "filters": {"REFERRAL ROUTE": "^ALL ROUTES$"},
+        "numerator": ["WITHIN 28 DAYS"],
+        "denominator": ["TOTAL"],
+    }
+    out = read_table(f, src).set_index("org_code")
+    assert (out.loc["RWE", "numerator"], out.loc["RWE", "denominator"]) == (3229, 4256)
+    assert out.loc["RWE", "period"] == pd.Timestamp("2023-10-01")
