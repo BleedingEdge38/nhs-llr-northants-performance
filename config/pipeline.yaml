@@ -1,0 +1,132 @@
+# Pipeline settings and column maps. Edit this file, not the code, when NHS England changes a layout.
+# Run `python -m pipeline.inspect <source_id>` to see the real sheets and headers.
+
+start_period: "2023-10-01"        # first month kept (cancer standards changed Oct 2023)
+region_code: Y60                  # Midlands
+etr_path: data/raw/ods/etr.csv    # ODS trust file (no header): code, name, region, ICB, ...
+
+# ICB 4-hour figures are built by summing providers (the A&E CSV is provider-only).
+# 12-hour is NOT listed: the ECDS sheets publish ready-made ICB rows (DECISIONS.md).
+icb_from_providers: [ae_4hr]
+# Type 3 decision = Option A: all providers in the ICB footprint (DECISIONS.md, 2026-12-01).
+ae_icb_provider_types: [Acute trust, Community/UTC]
+
+checks:
+  mom_warn_points: 15             # month-on-month change that is flagged (warning, not failure)
+  reconcile_tolerance: 0.1        # max allowed |your England - published England|, in points
+  published_england: config/published_england.csv
+
+sources:
+  # ---------- A&E 4-hour (monthly provider CSV) - confirmed in Phase 1 ----------
+  - id: ae
+    reader: ae
+    metric_id: ae_4hr
+    level: provider
+    files: "ae/*.csv"
+    org_col: "Org Code"
+    period_col: "Period"                     # month read from inside the file (DECISIONS.md)
+    attend_regex: "^A&E attendances"         # all 6 columns: Types 1, 2, Other, incl. booked
+    over4_regex: "^Attendances over 4hrs"    # all 6 columns
+    region_col: "Parent Org"                 # region name, e.g. "NHS ENGLAND MIDLANDS"
+    region_value: "MIDLANDS"
+
+  # ---------- RTT (full CSV extract, zipped) - confirmed in Phase 1 ----------
+  - id: rtt
+    reader: rtt
+    files: "rtt/*.zip"
+    period_col: "Period"                     # e.g. RTT-September-2026
+    provider_col: "Provider Org Code"
+    commissioner_col: "Commissioner Parent Org Code"
+    denominator_col: "Total"                 # switch to "Total All" if England doesn't reconcile
+    region_col: null                         # set to "Provider Parent Org Code" if Step 3 shows Y60
+    region_value: null                       # e.g. "^Y60$"
+
+  # ---------- 12 hours from arrival, Supplementary ECDS Analysis (to Sep 2025) ----------
+  - id: ae_12hr_supplementary
+    reader: table
+    metric_id: ae_12hr
+    level: provider
+    icb_rows: true                           # sheet holds ICB rows (QK1...) and provider rows
+    files: "ae_ecds/Supplementary-ECDS-Analysis-*.xlsx"
+    sheet: "System & Provider Summary - T1"
+    header_marker: "12hr % Denominator"
+    org_col: "Org Code"
+    period: filename                         # e.g. ...-September-2025-Final
+    filters: {}
+    numerator: ["A&E Attendances >12hrs From Arrival"]
+    denominator: ["A&E Attendances 12hr % Denominator"]   # line break in header is cleaned
+    region_col: "Region"
+    region_value: "^Midlands$"
+
+    # ---------- 12 hours from arrival, ECDS Performance (from Oct 2025) - verified 2026-12-04 ----------
+  - id: ae_12hr_performance
+    reader: table
+    metric_id: ae_12hr
+    level: provider
+    icb_rows: true
+    files: "ae_ecds/ECDS_Performance_*.xlsx"
+    sheet: "12 Hour Performance"
+    header_marker: "Percentage Over 12 Hours"   # only in the header row
+    org_col: "Organisation Code"
+    period: filename                            # one undated file is in period_overrides.csv
+    filters: {"Parent Organisation": "^(?!England$)"}   # drop region rows (Y56-Y63), parent = England
+    numerator: ["Over 12 Hours"]                # first pair = Type 1 & 2; "Over 12 Hours.1" = All Type
+    denominator: ["Total"]
+    region_col: null                            # parent is the trust name for trust rows, not a region
+    region_value: null
+
+  # ---------- DM01 diagnostics (Excel) - FILL FROM INSPECT ----------
+  - id: dm01_provider
+    reader: table
+    metric_id: dm01_6wk
+    level: provider
+    files: "dm01/*Provider*.xls*"
+    sheet: "Provider"
+    header_marker: "Total Waiting List"
+    org_col: "TO_FILL"
+    period: filename
+    filters: {"TO_FILL_test_column": "(?i)total"}   # keep the all-tests total row only
+    numerator: ["TO_FILL"]                   # number waiting 6+ weeks
+    denominator: ["Total Waiting List"]
+
+  - id: dm01_commissioner
+    reader: table
+    metric_id: dm01_6wk
+    level: commissioner
+    files: "dm01/*Commissioner*.xls*"
+    sheet: "Commissioner"
+    header_marker: "Total Waiting List"
+    org_col: "TO_FILL"
+    parent_col: null                         # set if codes are sub-ICB and an ICB column exists
+    period: filename
+    filters: {"TO_FILL_test_column": "(?i)total"}
+    numerator: ["TO_FILL"]
+    denominator: ["Total Waiting List"]
+
+  # ---------- Cancer waiting times - FILL FROM INSPECT (one entry per standard and level) ----------
+  - id: cancer_fds_provider
+    reader: table
+    metric_id: cancer_fds
+    level: provider
+    files: "cancer/TO_FILL*"
+    sheet: ".*"
+    header_marker: "TO_FILL"
+    org_col: "TO_FILL"
+    period: "TO_FILL"                        # period column name, or 'filename'
+    filters: {"TO_FILL_standard_column": "TO_FILL_FDS_value"}
+    numerator: ["TO_FILL"]                   # told within 28 days
+    denominator: ["TO_FILL"]                 # total told
+
+  - id: cancer_62d_provider
+    reader: table
+    metric_id: cancer_62d
+    level: provider
+    files: "cancer/TO_FILL*"
+    sheet: ".*"
+    header_marker: "TO_FILL"
+    org_col: "TO_FILL"
+    period: "TO_FILL"
+    filters: {"TO_FILL_standard_column": "TO_FILL_62day_value"}
+    numerator: ["TO_FILL"]                   # treated within 62 days
+    denominator: ["TO_FILL"]                 # total treated
+  # Add cancer_fds_commissioner and cancer_62d_commissioner the same way (level: commissioner).
