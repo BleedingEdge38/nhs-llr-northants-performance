@@ -14,7 +14,7 @@ from pipeline.common import BASE, download, get_links, log, year_pages
 
 INDEX = BASE + "cancer-waiting-times/"
 YEAR_SLUG = r"cancer-waiting-times-statistics/?$"
-FILES = r"monthly(-combined)?-csv(?!.*old-icb)[^/]*\.csv$"  # combined CSV; skip Old-ICB April 2026
+FILES = r"monthly-combined-csv(?!.*old-icb)[^/]*\.csv$"  # combined CSV; skip Old-ICB April 2026
 SUB_PAGE = r"cancer-waiting-times-for-([a-z]+)-(20\d\d)-\d\d-final/?$"  # older years, Final only
 SUB_FILES = (
     r"/(2\.-28-day-faster-diagnosis-all-routes|4\.-31-day-combined-all-cancers"

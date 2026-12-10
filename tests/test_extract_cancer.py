@@ -40,3 +40,7 @@ def test_files_skip_workbooks_and_old_icb() -> None:
     ]
     picked = [n for n in names if re.search(FILES, "/x/" + n, re.I)]
     assert picked == names[:2]
+
+
+def test_files_skip_single_month_monthly_csv() -> None:
+    assert not re.search(FILES, "/x/Monthly-CSV.csv", re.I)  # Sep 2025 duplicate, no month in name
