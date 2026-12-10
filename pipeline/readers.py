@@ -186,16 +186,24 @@ def read_rtt(path: Path, src: dict) -> pd.DataFrame:
 
 
 def load_frame(path: Path, src: dict) -> pd.DataFrame:
-    """Load a CSV, or the matching Excel sheet with its header row auto-detected."""
+    """Load a CSV or the matching Excel sheet; find the header row by src['header_marker'].
+
+    A CSV without a header_marker is read with its first row as the header.
+    """
     if path.suffix.lower() == ".csv":
-        df = pd.read_csv(path, dtype=str)
-        df.columns = [clean_header(c) for c in df.columns]
-        return df
-    xl = pd.ExcelFile(path)
-    sheets = [s for s in xl.sheet_names if re.search(src.get("sheet", ".*"), s, re.I)]
-    if not sheets:
-        raise ValueError(f"{path.name}: no sheet matches {src.get('sheet')!r}: {xl.sheet_names}")
-    raw = pd.read_excel(xl, sheet_name=sheets[0], header=None, dtype=str)
+        if not src.get("header_marker"):
+            df = pd.read_csv(path, dtype=str, encoding_errors="replace")
+            df.columns = _unique([clean_header(c) for c in df.columns])
+            return df
+        raw = pd.read_csv(path, header=None, dtype=str, encoding_errors="replace")
+    else:
+        xl = pd.ExcelFile(path)
+        sheets = [s for s in xl.sheet_names if re.search(src.get("sheet", ".*"), s, re.I)]
+        if not sheets:
+            raise ValueError(
+                f"{path.name}: no sheet matches {src.get('sheet')!r}: {xl.sheet_names}"
+            )
+        raw = pd.read_excel(xl, sheet_name=sheets[0], header=None, dtype=str)
     marker = re.compile(src["header_marker"], re.I)
     hits = raw.apply(lambda r: r.map(clean_header).str.contains(marker).any(), axis=1)
     if not hits.any():

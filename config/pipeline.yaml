@@ -75,58 +75,152 @@ sources:
     region_col: null                            # parent is the trust name for trust rows, not a region
     region_value: null
 
-  # ---------- DM01 diagnostics (Excel) - FILL FROM INSPECT ----------
+  # ---------- DM01 diagnostics (Excel) - checked 2026-12-10 ----------
+  # "Provider" and "ICB Summary" sheets already hold one all-tests row per organisation,
+  # so no test filter is needed (the "... by Test" sheets are the breakdown).
   - id: dm01_provider
     reader: table
     metric_id: dm01_6wk
     level: provider
-    files: "dm01/*Provider*.xls*"
-    sheet: "Provider"
+    files: "dm01/*Provider-*.xls*"                 # CDC files excluded in extract_dm01.py
+    sheet: "^Provider$"
     header_marker: "Total Waiting List"
-    org_col: "TO_FILL"
+    org_col: "Provider Code"
     period: filename
-    filters: {"TO_FILL_test_column": "(?i)total"}   # keep the all-tests total row only
-    numerator: ["TO_FILL"]                   # number waiting 6+ weeks
+    filters: {}
+    numerator: ["Number waiting 6+ Weeks"]
     denominator: ["Total Waiting List"]
+    region_col: "Regional Team Code"
+    region_value: "^Y60$"
 
   - id: dm01_commissioner
     reader: table
     metric_id: dm01_6wk
     level: commissioner
-    files: "dm01/*Commissioner*.xls*"
-    sheet: "Commissioner"
+    files: "dm01/*Commissioner-*.xls*"
+    sheet: "^ICB Summary$"
     header_marker: "Total Waiting List"
-    org_col: "TO_FILL"
-    parent_col: null                         # set if codes are sub-ICB and an ICB column exists
+    org_col: "ICB Code"                            # ICB codes, not sub-ICB, so no parent_col
+    parent_col: null
     period: filename
-    filters: {"TO_FILL_test_column": "(?i)total"}
-    numerator: ["TO_FILL"]
+    filters: {}
+    numerator: ["Number waiting 6+ Weeks"]
     denominator: ["Total Waiting List"]
+    region_col: "Regional Team Code"
+    region_value: "^Y60$"
 
-  # ---------- Cancer waiting times - FILL FROM INSPECT (one entry per standard and level) ----------
+  # ---------- Cancer, Oct 2023 - Sep 2025: one CSV per table (saved as YYYY-MM_<name>) ----------
+  - id: cancer_fds_provider_tables
+    reader: table
+    metric_id: cancer_fds
+    level: provider
+    files: "cancer/20??-??_2.-28-Day-Faster-Diagnosis-All-Routes-Provider-Data*.csv"
+    header_marker: "^ODS CODE"
+    org_col: "ODS CODE (1)"
+    period: filename
+    filters: {"REFERRAL ROUTE": "^ALL ROUTES$"}
+    numerator: ["WITHIN 28 DAYS"]
+    denominator: ["TOTAL"]
+
+  - id: cancer_fds_commissioner_tables
+    reader: table
+    metric_id: cancer_fds
+    level: commissioner
+    files: "cancer/20??-??_2.-28-Day-Faster-Diagnosis-All-Routes-Commissioner-Data*.csv"
+    header_marker: "^ODS CODE"
+    org_col: "ODS CODE (1)"
+    period: filename
+    filters: {"REFERRAL ROUTE": "^ALL ROUTES$"}
+    numerator: ["WITHIN 28 DAYS"]
+    denominator: ["TOTAL"]
+
+  - id: cancer_62d_provider_tables
+    reader: table
+    metric_id: cancer_62d
+    level: provider
+    files: "cancer/20??-??_7.-62-Day-Combined-All-Cancers-Provider-Data*.csv"
+    header_marker: "^ODS CODE"
+    org_col: "ODS CODE (1)"
+    period: filename
+    filters: {"REFERRAL ROUTE": "^ALL ROUTES$", "CANCER TYPE": "^ALL CANCERS$"}  # Part A only
+    numerator: ["WITHIN 62 DAYS"]
+    denominator: ["TOTAL"]
+
+  - id: cancer_62d_commissioner_tables
+    reader: table
+    metric_id: cancer_62d
+    level: commissioner
+    files: "cancer/20??-??_7.-62-Day-Combined-All-Cancers-Commissioner-Data*.csv"
+    header_marker: "^ODS CODE"
+    org_col: "ODS CODE (1)"
+    period: filename
+    filters: {"REFERRAL ROUTE": "^ALL ROUTES$", "CANCER TYPE": "^ALL CANCERS$"}
+    numerator: ["WITHIN 62 DAYS"]
+    denominator: ["TOTAL"]
+
+  # ---------- Cancer, Oct 2025 onwards: Monthly Combined CSV (all standards, both bases) ----------
   - id: cancer_fds_provider
     reader: table
     metric_id: cancer_fds
     level: provider
-    files: "cancer/TO_FILL*"
-    sheet: ".*"
-    header_marker: "TO_FILL"
-    org_col: "TO_FILL"
-    period: "TO_FILL"                        # period column name, or 'filename'
-    filters: {"TO_FILL_standard_column": "TO_FILL_FDS_value"}
-    numerator: ["TO_FILL"]                   # told within 28 days
-    denominator: ["TO_FILL"]                 # total told
+    files: "cancer/*-Monthly-Combined-CSV-*.csv"
+    period: filename                               # no period column in these files
+    org_col: "Org_Code"
+    filters:
+      Basis: "^Provider$"
+      Standard_or_Item: "^FDS$"
+      Cancer_Type: "^ALL CANCERS$"
+      Referral_Route_or_Stage: "^ALL ROUTES$"
+    numerator: ["Within"]
+    denominator: ["Total"]
+    region_col: "Parent_Org"
+    region_value: "^Midlands$"
+
+  - id: cancer_fds_commissioner
+    reader: table
+    metric_id: cancer_fds
+    level: commissioner
+    files: "cancer/*-Monthly-Combined-CSV-*.csv"
+    period: filename
+    org_col: "Org_Code"
+    filters:
+      Basis: "^Commissioner$"
+      Standard_or_Item: "^FDS$"
+      Cancer_Type: "^ALL CANCERS$"
+      Referral_Route_or_Stage: "^ALL ROUTES$"
+    numerator: ["Within"]
+    denominator: ["Total"]
 
   - id: cancer_62d_provider
     reader: table
     metric_id: cancer_62d
     level: provider
-    files: "cancer/TO_FILL*"
-    sheet: ".*"
-    header_marker: "TO_FILL"
-    org_col: "TO_FILL"
-    period: "TO_FILL"
-    filters: {"TO_FILL_standard_column": "TO_FILL_62day_value"}
-    numerator: ["TO_FILL"]                   # treated within 62 days
-    denominator: ["TO_FILL"]                 # total treated
-  # Add cancer_fds_commissioner and cancer_62d_commissioner the same way (level: commissioner).
+    files: "cancer/*-Monthly-Combined-CSV-*.csv"
+    period: filename
+    org_col: "Org_Code"
+    filters:
+      Basis: "^Provider$"
+      Standard_or_Item: "^62D$"
+      Cancer_Type: "^ALL CANCERS$"
+      Referral_Route_or_Stage: "^ALL ROUTES$"
+      Treatment_Modality: "^ALL MODALITIES$"
+    numerator: ["Within"]
+    denominator: ["Total"]
+    region_col: "Parent_Org"
+    region_value: "^Midlands$"
+
+  - id: cancer_62d_commissioner
+    reader: table
+    metric_id: cancer_62d
+    level: commissioner
+    files: "cancer/*-Monthly-Combined-CSV-*.csv"
+    period: filename
+    org_col: "Org_Code"
+    filters:
+      Basis: "^Commissioner$"
+      Standard_or_Item: "^62D$"
+      Cancer_Type: "^ALL CANCERS$"
+      Referral_Route_or_Stage: "^ALL ROUTES$"
+      Treatment_Modality: "^ALL MODALITIES$"
+    numerator: ["Within"]
+    denominator: ["Total"]

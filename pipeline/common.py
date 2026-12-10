@@ -55,8 +55,8 @@ def get_links(page_url: str, pattern: str) -> list[str]:
 
 def year_pages(index_url: str, slug_pattern: str) -> list[str]:
     """Find the yearly sub-pages on a work-area index page, limited to YEARS."""
-    pages = get_links(index_url, slug_pattern)
-    return [p for p in pages if any(y in p for y in YEARS)]
+    pages = {p.rstrip("/") + "/" for p in get_links(index_url, slug_pattern)}  # one per page
+    return sorted(p for p in pages if any(y in p for y in YEARS))
 
 
 def _log_download(dataset: str, url: str, path: Path, sha256: str, status: str) -> None:
@@ -82,11 +82,14 @@ def _log_download(dataset: str, url: str, path: Path, sha256: str, status: str) 
         )
 
 
-def download(url: str, dataset: str) -> Path:
-    """Download url into data/raw/<dataset>/ unless already present. Returns the local path."""
+def download(url: str, dataset: str, name: str | None = None) -> Path:
+    """Download url into data/raw/<dataset>/ unless already present. Returns the local path.
+
+    name: file name to save as (default: the last part of the URL).
+    """
     dest_dir = RAW_DIR / dataset
     dest_dir.mkdir(parents=True, exist_ok=True)
-    dest = dest_dir / unquote(url.rsplit("/", 1)[-1].split("?")[0])
+    dest = dest_dir / (name or unquote(url.rsplit("/", 1)[-1].split("?")[0]))
     if dest.exists():
         log.info("skip (exists): %s", dest.name)
         return dest
